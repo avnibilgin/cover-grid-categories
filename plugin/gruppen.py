@@ -6,6 +6,11 @@ from calibre.utils.date import UNDEFINED_DATE, as_local_time
 from calibre.utils.icu import sort_key
 from calibre.utils.localization import calibre_langcode_to_name
 
+try:
+    load_translations()  # stellt Calibre bereit, Texte in translations/
+except NameError:
+    pass
+
 # Einstellungen liegen in der Bibliothek selbst, denn jede hat andere Spalten und Schlagwörter.
 BEREICH = 'RasterTrenner'
 
@@ -139,7 +144,7 @@ def nach_ja_nein(cache, feld, ids):
 
     def gruppe(bid):
         w = werte.get(bid)
-        return None if w is None else ((0, not w), f'{name}: ' + ('Ja' if w else 'Nein'))
+        return None if w is None else ((0, not w), (_('{}: Yes') if w else _('{}: No')).format(name))
     return gruppe
 
 
@@ -196,6 +201,6 @@ def gruppen(feld, cache, ids):
             'series': nach_serie, 'rating': nach_bewertung, 'datetime': nach_jahr, 'bool': nach_ja_nein,
         }.get(m['datatype'], nach_text)
     gruppe = f(cache, feld, ids)
-    ohne = OHNE, {'datetime': 'Ohne Datum', 'bool': f'{m["name"]}: ohne Angabe'}.get(m['datatype'], f'Ohne {m["name"]}')
+    ohne = OHNE, {'datetime': _('No date'), 'bool': _('{}: Not set')}.get(m['datatype'], _('No {}')).format(m['name'])
     return {bid: gruppe(bid) or ohne for bid in ids}
 # }}}

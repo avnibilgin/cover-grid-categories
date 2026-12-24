@@ -1,5 +1,10 @@
 """Vorgaben des Plugins. Schrift, Linie und Abstände sind im Optionsdialog änderbar."""
 
+try:
+    load_translations()  # stellt Calibre bereit, Texte in translations/
+except NameError:
+    pass
+
 STIL = {
     'schriftart': '',                # leer = Schrift von Calibre
     'schrift_prozent': 155,          # Größe im Verhältnis zur Calibre-Schrift
@@ -19,12 +24,12 @@ STIL = {
 }
 
 LINIENARTEN = (
-    ('Durchgezogen', 'durchgezogen'),
-    ('Gepunktet', 'gepunktet'),
-    ('Gestrichelt', 'gestrichelt'),
-    ('Strich-Punkt', 'strichpunkt'),
-    ('Doppelt', 'doppelt'),
-    ('Auslaufend zum Rand', 'auslaufend'),
-    ('Auslaufend nach beiden Seiten', 'beidseitig'),
-    ('Welle', 'welle'),
+    (_('Solid'), 'durchgezogen'),
+    (_('Dotted'), 'gepunktet'),
+    (_('Dashed'), 'gestrichelt'),
+    (_('Dash-dot'), 'strichpunkt'),
+    (_('Double'), 'doppelt'),
+    (_('Fading towards the edge'), 'auslaufend'),
+    (_('Fading to both sides'), 'beidseitig'),
+    (_('Wave'), 'welle'),
 )

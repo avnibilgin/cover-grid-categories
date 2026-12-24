@@ -4,11 +4,16 @@
 !/.gitignore
 !/LICENSE
 !/README.md
+!/README.de.md
 !/packen.py
 !/plugin/
 /plugin/*
 !/plugin/*.py
+!/plugin/translations/
+/plugin/translations/*
+!/plugin/translations/*.po
 !/plugin/plugin-import-name-raster_trenner.txt
 !/bilder/
 /bilder/*
 !/bilder/linienarten.png
+!/bilder/line-styles.png

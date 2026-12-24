@@ -8,10 +8,15 @@ from calibre_plugins.raster_trenner import raster, umstieg
 from calibre_plugins.raster_trenner.einstellungen import lade_stil, prefs
 from calibre_plugins.raster_trenner.gruppen import felder, menue_felder
 
+try:
+    load_translations()  # stellt Calibre bereit, Texte in translations/
+except NameError:
+    pass
+
 
 class RasterTrennerAction(InterfaceAction):
     name = 'Raster-Trenner'
-    action_spec = ('Gruppieren', 'sort.png', 'Bücher im Titelbildraster in Gruppen mit Überschriften teilen', None)
+    action_spec = (_('Group by'), 'sort.png', _('Divide the cover grid into groups with headings'), None)
     action_type = 'current'
     popup_type = QToolButton.ToolButtonPopupMode.InstantPopup
     dont_add_to = frozenset({'context-menu-device', 'toolbar-device', 'menubar-device'})
@@ -28,7 +33,7 @@ class RasterTrennerAction(InterfaceAction):
         self.menu = QMenu(self.gui)
         # Beim Öffnen aufbauen: Bibliothek oder Spalten können sich geändert haben.
         self.menu.aboutToShow.connect(self.menue_aufbauen)
-        self.menu.addAction('Einstellungen …').triggered.connect(self.einstellen)
+        self.menu.addAction(_('Settings…')).triggered.connect(self.einstellen)
         self.qaction.setMenu(self.menu)
         self.pruef_timer = QTimer(self)
         self.pruef_timer.setSingleShot(True)
@@ -54,7 +59,7 @@ class RasterTrennerAction(InterfaceAction):
             eintraege.setdefault(aktiv, alle[aktiv])
         self.menu.clear()
         self.auswahl = QActionGroup(self.menu)
-        for modus, name in [('', 'Keine Trennung'), *eintraege.items()]:
+        for modus, name in [('', _('No grouping')), *eintraege.items()]:
             ac = self.menu.addAction(name.replace('&', '&&'))
             ac.setCheckable(True)
             ac.setChecked(modus == aktiv)
@@ -63,7 +68,7 @@ class RasterTrennerAction(InterfaceAction):
             if not modus:
                 self.menu.addSeparator()
         self.menu.addSeparator()
-        self.menu.addAction('Einstellungen …').triggered.connect(self.einstellen)
+        self.menu.addAction(_('Settings…')).triggered.connect(self.einstellen)
 
     def umschalten(self, modus, *args):
         if modus == raster.modus:

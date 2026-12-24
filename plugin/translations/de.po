@@ -1,0 +1,194 @@
+# Deutsche Übersetzung für Raster-Trenner
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Font"
+msgstr "Schrift"
+
+msgid "Custom font:"
+msgstr "Eigene Schriftart:"
+
+msgid "Font family"
+msgstr "Schriftart"
+
+msgid "&Size:"
+msgstr "&Größe:"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Semi-bold"
+msgstr "Halbfett"
+
+msgid "Bold"
+msgstr "Fett"
+
+msgid "&Weight:"
+msgstr "&Stärke:"
+
+msgid "&Italic"
+msgstr "&Kursiv"
+
+msgid "&Color:"
+msgstr "&Farbe:"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Custom color"
+msgstr "Eigene Farbe"
+
+msgid "Left"
+msgstr "Links"
+
+msgid "Center"
+msgstr "Mitte"
+
+msgid "Right"
+msgstr "Rechts"
+
+msgid "&Position:"
+msgstr "&Position:"
+
+msgid "Show &number of books"
+msgstr "&Anzahl der Bücher zeigen"
+
+msgid "Divider line"
+msgstr "Trennlinie"
+
+msgid "St&yle:"
+msgstr "Ar&t:"
+
+msgid "Co&lor:"
+msgstr "Fa&rbe:"
+
+msgid "Same as font"
+msgstr "Wie die Schrift"
+
+msgid "No line"
+msgstr "Keine Linie"
+
+msgid "&Thickness:"
+msgstr "Stärk&e:"
+
+msgid "L&ength:"
+msgstr "&Länge:"
+
+msgid "&Opacity:"
+msgstr "&Deckkraft:"
+
+msgid "Spacing"
+msgstr "Abstand"
+
+msgid "&Above the heading:"
+msgstr "&Über der Überschrift:"
+
+msgid "&Below the heading:"
+msgstr "&Unter der Überschrift:"
+
+msgid "Show in the “Group by” menu"
+msgstr "Im Menü „Gruppieren“ anzeigen"
+
+msgid "Fields in the menu"
+msgstr "Felder im Menü"
+
+msgid "Values and order"
+msgstr "Werte und Reihenfolge"
+
+msgid "Field"
+msgstr "Feld"
+
+msgid "Values"
+msgstr "Werte"
+
+msgid "Drag to reorder. If a book has several values, the topmost checked one is used."
+msgstr "Zum Ordnen ziehen. Hat ein Buch mehrere Werte, gilt der oberste mit Häkchen."
+
+msgid "Move &up"
+msgstr "Nach &oben"
+
+msgid "Move &down"
+msgstr "Nach &unten"
+
+msgid "Order auto&matically"
+msgstr "Automatisch or&dnen"
+
+msgid "Rare tags first, because they are usually more specific"
+msgstr "Seltene Schlagwörter zuerst, weil sie meist genauer sind"
+
+msgid "Groups"
+msgstr "Gruppen"
+
+msgid "Appearance"
+msgstr "Aussehen"
+
+msgid "Raster-Trenner: Settings"
+msgstr "Raster-Trenner: Einstellungen"
+
+msgid "Reset this tab"
+msgstr "Reiter zurücksetzen"
+
+msgid "Science Fiction"
+msgstr "Science-Fiction"
+
+msgid "Solid"
+msgstr "Durchgezogen"
+
+msgid "Dotted"
+msgstr "Gepunktet"
+
+msgid "Dashed"
+msgstr "Gestrichelt"
+
+msgid "Dash-dot"
+msgstr "Strich-Punkt"
+
+msgid "Double"
+msgstr "Doppelt"
+
+msgid "Fading towards the edge"
+msgstr "Auslaufend zum Rand"
+
+msgid "Fading to both sides"
+msgstr "Auslaufend nach beiden Seiten"
+
+msgid "Wave"
+msgstr "Welle"
+
+msgid "Group by"
+msgstr "Gruppieren"
+
+msgid "Divide the cover grid into groups with headings"
+msgstr "Bücher im Titelbildraster in Gruppen mit Überschriften teilen"
+
+msgid "Settings…"
+msgstr "Einstellungen …"
+
+msgid "No grouping"
+msgstr "Keine Trennung"
+
+msgid "No {}"
+msgstr "Ohne {}"
+
+msgid "No date"
+msgstr "Ohne Datum"
+
+msgid "{}: Not set"
+msgstr "{}: ohne Angabe"
+
+msgid "{}: Yes"
+msgstr "{}: Ja"
+
+msgid "{}: No"
+msgstr "{}: Nein"
+
+msgid "Group the cover grid by tags, author, series or custom columns, with headings and divider lines"
+msgstr "Gruppiert das Titelbildraster nach Schlagwörtern, Autor, Serie oder eigenen Spalten, mit Überschriften und Trennlinien"

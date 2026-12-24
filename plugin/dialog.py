@@ -15,6 +15,11 @@ from calibre_plugins.raster_trenner.gruppen import (
 )
 from calibre_plugins.raster_trenner.werte import LINIENARTEN, STIL
 
+try:
+    load_translations()  # stellt Calibre bereit, Texte in translations/
+except NameError:
+    pass
+
 
 class Vorschau(QWidget):
     """Eine Überschrift auf dem echten Hintergrund des Rasters."""
@@ -24,7 +29,7 @@ class Vorschau(QWidget):
         self.st = dict(raster.stil)
         self.setMinimumSize(520, 110)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        self.setAccessibleName('Vorschau')
+        self.setAccessibleName(_('Preview'))
 
     def zeige(self, st):
         self.st = st
@@ -38,7 +43,7 @@ class Vorschau(QWidget):
             p.fillRect(self.rect(), g.palette().color(QPalette.ColorRole.Base))
             if g._texture_pixmap is not None:
                 p.drawTiledPixmap(self.rect(), g._texture_pixmap)
-            raster.zeichne_ueberschrift(g, p, self.st, 20, self.width() - 20, 6, 'Science-Fiction', 17)
+            raster.zeichne_ueberschrift(g, p, self.st, 20, self.width() - 20, 6, _('Science Fiction'), 17)
 
 
 class Aussehen(QWidget):
@@ -48,50 +53,50 @@ class Aussehen(QWidget):
         self.vorschau = Vorschau(self)
         aussen.addWidget(self.vorschau)
 
-        f = self.gruppe('Schrift')
-        self.eigene_schrift = QCheckBox('Eigene Schriftart:')
+        f = self.gruppe(_('Font'))
+        self.eigene_schrift = QCheckBox(_('Custom font:'))
         self.schriftart = QFontComboBox()
-        self.schriftart.setAccessibleName('Schriftart')
+        self.schriftart.setAccessibleName(_('Font family'))
         self.eigene_schrift.toggled.connect(self.schriftart.setEnabled)
         f.addRow(self.eigene_schrift, self.schriftart)
         self.schrift_prozent = self.zahl(80, 400, ' %', 5)
-        f.addRow('&Größe:', self.schrift_prozent)
+        f.addRow(_('&Size:'), self.schrift_prozent)
         self.schrift_staerke = QComboBox()
-        for name, wert in (('Normal', 400), ('Halbfett', 600), ('Fett', 700)):
+        for name, wert in ((_('Normal'), 400), (_('Semi-bold'), 600), (_('Bold'), 700)):
             self.schrift_staerke.addItem(name, wert)
-        f.addRow('&Stärke:', self.schrift_staerke)
-        self.schrift_kursiv = QCheckBox('&Kursiv')
+        f.addRow(_('&Weight:'), self.schrift_staerke)
+        self.schrift_kursiv = QCheckBox(_('&Italic'))
         f.addRow('', self.schrift_kursiv)
         self.schriftfarbart, self.schriftfarbe = self.farbwahl(
-            f, '&Farbe:', (('Automatisch', 'auto'), ('Eigene Farbe', 'eigene')))
+            f, _('&Color:'), ((_('Automatic'), 'auto'), (_('Custom color'), 'eigene')))
         self.position = QComboBox()
-        for name, wert in (('Links', 'links'), ('Mitte', 'mitte'), ('Rechts', 'rechts')):
+        for name, wert in ((_('Left'), 'links'), (_('Center'), 'mitte'), (_('Right'), 'rechts')):
             self.position.addItem(name, wert)
-        f.addRow('&Position:', self.position)
-        self.anzahl_zeigen = QCheckBox('&Anzahl der Bücher zeigen')
+        f.addRow(_('&Position:'), self.position)
+        self.anzahl_zeigen = QCheckBox(_('Show &number of books'))
         f.addRow('', self.anzahl_zeigen)
 
-        f = self.gruppe('Trennlinie')
+        f = self.gruppe(_('Divider line'))
         self.linien_art = QComboBox()
         self.linien_art.setIconSize(QSize(72, 16))
         for name, art in LINIENARTEN:
             self.linien_art.addItem(self.linien_bild(art), name, art)
-        f.addRow('Ar&t:', self.linien_art)
+        f.addRow(_('St&yle:'), self.linien_art)
         self.linien_farbart, self.linien_farbe = self.farbwahl(
-            f, 'Fa&rbe:', (('Wie die Schrift', 'schrift'), ('Eigene Farbe', 'eigene')))
+            f, _('Co&lor:'), ((_('Same as font'), 'schrift'), (_('Custom color'), 'eigene')))
         self.linien_staerke = self.zahl(0, 12, ' px')
-        self.linien_staerke.setSpecialValueText('Keine Linie')
-        f.addRow('Stär&ke:', self.linien_staerke)
+        self.linien_staerke.setSpecialValueText(_('No line'))
+        f.addRow(_('&Thickness:'), self.linien_staerke)
         self.linien_laenge = self.zahl(5, 100, ' %', 5)
-        f.addRow('&Länge:', self.linien_laenge)
+        f.addRow(_('L&ength:'), self.linien_laenge)
         self.linien_deckkraft = self.zahl(5, 100, ' %', 5)
-        f.addRow('&Deckkraft:', self.linien_deckkraft)
+        f.addRow(_('&Opacity:'), self.linien_deckkraft)
 
-        f = self.gruppe('Abstand')
+        f = self.gruppe(_('Spacing'))
         self.abstand_oben = self.zahl(0, 100, ' px')
-        f.addRow('&Über der Überschrift:', self.abstand_oben)
+        f.addRow(_('&Above the heading:'), self.abstand_oben)
         self.abstand_unten = self.zahl(0, 100, ' px')
-        f.addRow('&Unter der Überschrift:', self.abstand_unten)
+        f.addRow(_('&Below the heading:'), self.abstand_unten)
 
         self.setze(raster.stil)
         for w in (self.eigene_schrift, self.schrift_kursiv, self.anzahl_zeigen):
@@ -204,38 +209,38 @@ class Gruppen(QWidget):
         self.fuellt = False
         quer = QHBoxLayout(self)
 
-        g = QGroupBox('Im Menü „Gruppieren“ anzeigen', self)
+        g = QGroupBox(_('Show in the “Group by” menu'), self)
         quer.addWidget(g, 2)
         l = QVBoxLayout(g)
         self.menue = QListWidget(g)
-        self.menue.setAccessibleName('Felder im Menü')
+        self.menue.setAccessibleName(_('Fields in the menu'))
         l.addWidget(self.menue)
         gespeichert = self.cache.pref('menue', {}, namespace=BEREICH)
         for f, name in self.felder.items():
             self.zeile(self.menue, name, f, gespeichert.get(f, f not in ANFANGS_VERSTECKT))
 
-        g = QGroupBox('Werte und Reihenfolge', self)
+        g = QGroupBox(_('Values and order'), self)
         quer.addWidget(g, 3)
         l = QVBoxLayout(g)
         self.feld = QComboBox(g)
-        self.feld.setAccessibleName('Feld')
+        self.feld.setAccessibleName(_('Field'))
         for f, name in self.felder.items():
             if hat_werteliste(self.cache, f):
                 self.feld.addItem(name, f)
         l.addWidget(self.feld)
         self.werte = QListWidget(g)
-        self.werte.setAccessibleName('Werte')
+        self.werte.setAccessibleName(_('Values'))
         self.werte.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
         self.werte.setDefaultDropAction(Qt.DropAction.MoveAction)
         l.addWidget(self.werte)
-        hinweis = QLabel('Zum Ordnen ziehen. Hat ein Buch mehrere Werte, gilt der oberste mit Häkchen.', g)
+        hinweis = QLabel(_('Drag to reorder. If a book has several values, the topmost checked one is used.'), g)
         hinweis.setWordWrap(True)
         l.addWidget(hinweis)
         z = QHBoxLayout()
         l.addLayout(z)
-        self.hoch, self.runter = QPushButton('Nach &oben'), QPushButton('Nach &unten')
-        self.auto = QPushButton('Automatisch or&dnen')
-        self.auto.setToolTip('Seltene Schlagwörter zuerst, weil sie meist genauer sind')
+        self.hoch, self.runter = QPushButton(_('Move &up')), QPushButton(_('Move &down'))
+        self.auto = QPushButton(_('Order auto&matically'))
+        self.auto.setToolTip(_('Rare tags first, because they are usually more specific'))
         for k in (self.hoch, self.runter, self.auto):
             z.addWidget(k)
         z.addStretch(1)
@@ -321,8 +326,8 @@ class Einstellungen(QTabWidget):
         super().__init__(parent)
         self.gruppen = Gruppen(self)
         self.aussehen = Aussehen(self)
-        self.addTab(self.gruppen, 'Gruppen')
-        self.addTab(self.aussehen, 'Aussehen')
+        self.addTab(self.gruppen, _('Groups'))
+        self.addTab(self.aussehen, _('Appearance'))
 
     def zuruecksetzen(self):
         self.currentWidget().zuruecksetzen()
@@ -336,13 +341,13 @@ class Einstellungen(QTabWidget):
 class Dialog(QDialog):
     def __init__(self, gui):
         super().__init__(gui)
-        self.setWindowTitle('Raster-Trenner: Einstellungen')
+        self.setWindowTitle(_('Raster-Trenner: Settings'))
         l = QVBoxLayout(self)
         self.w = Einstellungen(self)
         l.addWidget(self.w)
         B = QDialogButtonBox.StandardButton
         self.knoepfe = QDialogButtonBox(B.Ok | B.Cancel | B.Apply | B.RestoreDefaults, Qt.Orientation.Horizontal, self)
-        self.knoepfe.button(B.RestoreDefaults).setText('Reiter zurücksetzen')
+        self.knoepfe.button(B.RestoreDefaults).setText(_('Reset this tab'))
         self.knoepfe.button(B.RestoreDefaults).clicked.connect(self.w.zuruecksetzen)
         self.knoepfe.button(B.Apply).clicked.connect(self.w.speichern)
         self.knoepfe.accepted.connect(self.accept)

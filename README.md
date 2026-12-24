@@ -1,43 +1,46 @@
 # Raster-Trenner
 
-Ein Calibre-Plugin, das das Titelbildraster in Gruppen teilt. Über jeder Gruppe steht eine Überschrift mit der Anzahl der Bücher und einer Trennlinie.
+**English** | [Deutsch](README.de.md)
 
-![Linienarten](bilder/linienarten.png)
+A calibre plugin that divides the cover grid into groups. Each group gets a heading with the number of books and a divider line. “Raster-Trenner” is German for “grid divider”.
 
-## Funktionen
+![Line styles](bilder/line-styles.png)
 
-- **Gruppieren** nach Schlagwörtern, Autor (A–Z), Serie, Bewertung, Sprache, Verlag, Datum und eigenen Spalten
-- **Ohne Einrichtung nutzbar:** Das Plugin erkennt passende Spalten und alle Schlagwörter der Bibliothek selbst.
-- **Eindeutige Zuordnung:** Hat ein Buch mehrere Schlagwörter, gewinnt zunächst das seltenere, weil es meist genauer ist, zum Beispiel „Krimi“ vor „Roman“.
-- **Eigene Auswahl:** Felder und Werte per Häkchen abwählen, Werte durch Ziehen ordnen
-- **Aussehen:** Schrift und Position der Überschrift, acht Linienarten, Farben und Abstände, mit Vorschau
-- Die eigene Sortierung gilt innerhalb jeder Gruppe weiter. Autoren stehen bei „Autor (A–Z)“ immer alphabetisch, Serien nach Band.
-- Geänderte Bücher wandern von selbst in ihre neue Gruppe.
+## Features
 
-## Installieren
+- **Group by** tags, author (A–Z), series, rating, language, publisher, date and custom columns
+- **Works without any setup:** the plugin finds suitable columns and all tags in your library by itself.
+- **One group per book:** if a book has several tags, the rarest one is used at first, because it is usually more specific, for example “Crime” rather than “Novel”.
+- **Your choice:** uncheck fields and values, drag values to reorder them
+- **Appearance:** font and position of the heading, eight line styles, colors and spacing, with a live preview
+- Your own sort order still applies within each group. With “Authors (A–Z)” books are always sorted by author, series are sorted by number.
+- Books move to their new group by themselves when you edit them.
 
-1. `Raster-Trenner.zip` unter [Releases](https://github.com/avnibilgin/raster-trenner/releases/latest) herunterladen.
-2. In Calibre **Einstellungen → Plugins → Plugin aus Datei laden** wählen und die ZIP öffnen.
-3. Den Knopf **Gruppieren** der Hauptwerkzeugleiste hinzufügen und Calibre neu starten.
+## Installation
 
-Zum Aktualisieren die neue ZIP genauso laden. Die Einstellungen bleiben erhalten.
+1. Download `Raster-Trenner.zip` from [Releases](https://github.com/avnibilgin/raster-trenner/releases/latest).
+2. In calibre, go to **Preferences → Plugins → Load plugin from file** and select the ZIP file.
+3. Add the **Group by** button to the main toolbar and restart calibre.
 
-## Benutzen
+To update, load the new ZIP file the same way. Your settings are kept.
 
-Über **Gruppieren** in der Werkzeugleiste wählst du die Trennung. **Gruppieren → Einstellungen …** öffnet zwei Reiter:
+## Usage
 
-- **Gruppen:** Links legst du fest, welche Felder im Menü stehen. Rechts bestimmst du, welche Werte zählen und in welcher Reihenfolge. Hat ein Buch mehrere Werte, gilt der oberste mit Häkchen. Neue Werte kommen ans Ende einer selbst festgelegten Reihenfolge, **Automatisch ordnen** stellt die Vorgabe wieder her.
-- **Aussehen:** Schrift, Trennlinie und Abstände.
+Choose a grouping from the **Group by** button in the toolbar. **Group by → Settings…** has two tabs:
 
-Die Auswahl der Gruppen wird in der jeweiligen Bibliothek gespeichert, das Aussehen gilt für alle.
+- **Groups:** on the left, choose which fields appear in the menu. On the right, choose which values count and in which order. If a book has several values, the topmost checked one is used. New values are added at the end of your own order. **Order automatically** restores the default.
+- **Appearance:** font, divider line and spacing.
 
-## Gut zu wissen
+The choice of groups is stored in each library, the appearance applies to all libraries.
 
-- Benötigt Calibre 9. Getestet mit 9.21 unter Linux.
-- Calibres Programmdateien bleiben unverändert. Das Plugin erweitert das Raster nur im Arbeitsspeicher, deshalb können nach größeren Calibre-Updates Anpassungen nötig sein.
-- Die Oberfläche ist bisher nur auf Deutsch.
-- `python3 packen.py` baut die ZIP aus dem Ordner `plugin`.
+## Good to know
 
-## Lizenz
+- Requires calibre 9. Tested with 9.21 on Linux.
+- calibre's program files are not changed. The plugin extends the cover grid in memory only, so larger calibre updates may require adjustments.
+- Available in English and German. The plugin follows the language of calibre.
+- More languages are welcome: copy `plugin/translations/de.po` and translate it.
+- `python3 packen.py` builds the ZIP file from the `plugin` folder and needs `msgfmt` (GNU gettext).
 
-[GPL v3](LICENSE), wie Calibre selbst.
+## License
+
+[GPL v3](LICENSE), like calibre itself.
