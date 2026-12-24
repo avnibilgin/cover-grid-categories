@@ -40,3 +40,7 @@ Getestet mit Calibre 9.21 unter Linux. Nach größeren Calibre-Updates können A
 | `dialog.py` | Einstellungsdialog mit Vorschau |
 | `einstellungen.py` | Laden und Speichern |
 | `werte.py` | Vorgaben |
+
+## Lizenz
+
+[GPL v3](LICENSE), wie Calibre selbst.
