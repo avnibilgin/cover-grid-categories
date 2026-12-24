@@ -4,14 +4,14 @@ from qt.core import QActionGroup, QApplication, QMenu, QTimer, QToolButton
 
 from calibre.gui2.actions import InterfaceAction
 
-from calibre_plugins.raster_trenner import raster
+from calibre_plugins.raster_trenner import raster, umstieg
 from calibre_plugins.raster_trenner.einstellungen import lade_stil, prefs
-from calibre_plugins.raster_trenner.gruppen import MODI
+from calibre_plugins.raster_trenner.gruppen import felder, menue_felder
 
 
 class RasterTrennerAction(InterfaceAction):
     name = 'Raster-Trenner'
-    action_spec = ('Gruppieren', 'sort.png', 'Bücher im Titelbildraster nach Gattung, Autor oder Status trennen', None)
+    action_spec = ('Gruppieren', 'sort.png', 'Bücher im Titelbildraster in Gruppen mit Überschriften teilen', None)
     action_type = 'current'
     popup_type = QToolButton.ToolButtonPopupMode.InstantPopup
     dont_add_to = frozenset({'context-menu-device', 'toolbar-device', 'menubar-device'})
@@ -19,24 +19,16 @@ class RasterTrennerAction(InterfaceAction):
     def __init__(self, parent, site_customization):
         super().__init__(parent, site_customization)
         # Hier gibt es das Raster noch nicht, die Erweiterung greift also von Anfang an.
-        modus = prefs['modus']
-        raster.setze_modus(modus if modus in dict(MODI) else '')
+        umstieg.modus_umstellen()
+        raster.setze_modus(prefs['modus'])
         raster.setze_stil(lade_stil())
         raster.einrichten()
 
     def genesis(self):
         self.menu = QMenu(self.gui)
-        self.auswahl = QActionGroup(self.menu)
-        for modus, name in MODI:
-            ac = self.menu.addAction(name)
-            ac.setCheckable(True)
-            ac.setChecked(modus == raster.modus)
-            ac.triggered.connect(partial(self.umschalten, modus))
-            self.auswahl.addAction(ac)
-            if not modus:
-                self.menu.addSeparator()
-        self.menu.addSeparator()
-        self.menu.addAction('Aussehen anpassen …').triggered.connect(self.einstellen)
+        # Beim Öffnen aufbauen: Bibliothek oder Spalten können sich geändert haben.
+        self.menu.aboutToShow.connect(self.menue_aufbauen)
+        self.menu.addAction('Einstellungen …').triggered.connect(self.einstellen)
         self.qaction.setMenu(self.menu)
         self.pruef_timer = QTimer(self)
         self.pruef_timer.setSingleShot(True)
@@ -47,6 +39,31 @@ class RasterTrennerAction(InterfaceAction):
         m = self.gui.library_view.model()
         m.dataChanged.connect(self.pruefen)
         m.rowsInserted.connect(self.pruefen)
+        if umstieg.bibliothek_umstellen(self.gui.current_db.new_api):
+            self.neu_gruppieren()
+        self.menue_aufbauen()
+
+    def library_changed(self, db):
+        self.menue_aufbauen()
+
+    def menue_aufbauen(self):
+        cache = self.gui.current_db.new_api
+        alle, eintraege = felder(cache), menue_felder(cache)
+        aktiv = raster.modus if raster.modus in alle else ''
+        if aktiv:
+            eintraege.setdefault(aktiv, alle[aktiv])
+        self.menu.clear()
+        self.auswahl = QActionGroup(self.menu)
+        for modus, name in [('', 'Keine Trennung'), *eintraege.items()]:
+            ac = self.menu.addAction(name.replace('&', '&&'))
+            ac.setCheckable(True)
+            ac.setChecked(modus == aktiv)
+            ac.triggered.connect(partial(self.umschalten, modus))
+            self.auswahl.addAction(ac)
+            if not modus:
+                self.menu.addSeparator()
+        self.menu.addSeparator()
+        self.menu.addAction('Einstellungen …').triggered.connect(self.einstellen)
 
     def umschalten(self, modus, *args):
         if modus == raster.modus:
@@ -54,6 +71,12 @@ class RasterTrennerAction(InterfaceAction):
         prefs['modus'] = modus
         raster.setze_modus(modus)
         self.gui.library_view.resort()
+
+    def neu_gruppieren(self):
+        """Nach geänderter Auswahl oder Reihenfolge der Werte."""
+        if raster.modus:
+            raster.vergiss_gruppen(self.gui.current_db.data)
+            self.gui.library_view.resort()
 
     def einstellen(self, *args):
         from calibre_plugins.raster_trenner.dialog import zeige_dialog
@@ -71,5 +94,5 @@ class RasterTrennerAction(InterfaceAction):
             return
         view = self.gui.library_view
         db = view.model().db
-        if raster.modus and db is not None and raster.ist_veraltet(db.data):
+        if db is not None and raster.ist_veraltet(db.data):
             view.resort()

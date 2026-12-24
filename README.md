@@ -6,7 +6,9 @@ Ein Calibre-Plugin, das das Titelbildraster in Gruppen teilt. Über jeder Gruppe
 
 ## Funktionen
 
-- Gruppieren nach **Gattung** (aus den Schlagwörtern), **Autor (A–Z)** oder **Status**
+- Gruppieren nach **Schlagwörtern**, **Autor (A–Z)**, Serie, Bewertung, Sprache, Verlag, Datum und **eigenen Spalten**. Passende Spalten erkennt das Plugin selbst.
+- Hat ein Buch mehrere Schlagwörter, gewinnt zunächst das seltenere, weil es meist genauer ist: „Krimi“ vor „Roman“.
+- Schlagwörter und Werte lassen sich per Häkchen abwählen und durch Ziehen ordnen
 - Die eigene Sortierung gilt innerhalb jeder Gruppe weiter. Bei „Autor (A–Z)“ stehen die Autoren immer alphabetisch.
 - Geänderte Bücher wandern von selbst in ihre neue Gruppe
 - Einstellbar: Schriftart, Größe, Stärke, Farbe und Position der Überschrift, Art, Farbe, Stärke, Länge und Deckkraft der Linie, Abstände
@@ -16,15 +18,16 @@ Ein Calibre-Plugin, das das Titelbildraster in Gruppen teilt. Über jeder Gruppe
 1. `Raster-Trenner.zip` unter „Releases“ herunterladen oder mit `python3 packen.py` selbst packen.
 2. In Calibre **Einstellungen → Plugins → Plugin aus Datei laden** wählen und die ZIP öffnen.
 3. Den Knopf der Hauptwerkzeugleiste hinzufügen und Calibre neu starten.
-4. Über **Gruppieren** die Trennung wählen. **Aussehen anpassen …** öffnet die Einstellungen.
+4. Über **Gruppieren** die Trennung wählen. **Einstellungen …** öffnet die Einstellungen.
 
 ## Anpassen
 
-In [`plugin/werte.py`](plugin/werte.py) stehen:
+Unter **Gruppieren → Einstellungen …** gibt es zwei Reiter:
 
-- `GATTUNGEN`: Reihenfolge der Gruppen. Hat ein Buch mehrere Schlagwörter, zählt das erste aus dieser Liste.
-- `KEINE_GATTUNG`: Schlagwörter, die nicht als Gattung gelten
-- `STATUS_SPALTE`: Suchname der eigenen Status-Spalte. Vorgabe ist `#status`.
+- **Gruppen:** welche Felder im Menü stehen, welche Werte zählen und in welcher Reihenfolge. Der oberste Wert mit Häkchen bestimmt die Gruppe eines Buches. Neue Werte kommen ans Ende einer selbst festgelegten Reihenfolge.
+- **Aussehen:** Schrift, Trennlinie und Abstände, mit Vorschau.
+
+Die Auswahl der Gruppen wird in der jeweiligen Bibliothek gespeichert, das Aussehen gilt für alle.
 
 ## Technik
 
@@ -36,10 +39,11 @@ Getestet mit Calibre 9.21 unter Linux. Nach größeren Calibre-Updates können A
 |---|---|
 | `action.py` | Menü und Umschalten |
 | `raster.py` | Anordnung, Zeichnen, Maus und Tastatur |
-| `gruppen.py` | ordnet Bücher ihrer Gruppe zu |
+| `gruppen.py` | erkennt Felder und ordnet Bücher ihrer Gruppe zu |
 | `dialog.py` | Einstellungsdialog mit Vorschau |
 | `einstellungen.py` | Laden und Speichern |
-| `werte.py` | Vorgaben |
+| `werte.py` | Vorgaben für das Aussehen |
+| `umstieg.py` | übernimmt einmalig die Einstellungen aus Version 0.6 |
 
 ## Lizenz
 

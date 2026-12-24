@@ -28,24 +28,3 @@ LINIENARTEN = (
     ('Auslaufend nach beiden Seiten', 'beidseitig'),
     ('Welle', 'welle'),
 )
-
-# Hat ein Buch mehrere Schlagwörter, zählt das erste aus dieser Liste.
-# Die Liste bestimmt auch die Reihenfolge der Gruppen im Raster.
-GATTUNGEN = [
-    'Krimi/Thriller',
-    'Science-Fiction',
-    'Fantasy',
-    'Klassiker',
-    'Roman',
-    'Philosophie',
-    'Persönliche Entwicklung',
-    'Geschichte',
-    'Biografie',
-    'Sachbuch',
-]
-
-# Diese Schlagwörter sind keine Gattung.
-KEINE_GATTUNG = ['gemeinfrei']
-
-# Suchname der eigenen Status-Spalte
-STATUS_SPALTE = '#status'

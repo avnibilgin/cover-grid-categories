@@ -1,7 +1,8 @@
-"""Optionsdialog für Schrift, Linie und Farbe."""
+"""Einstellungsdialog mit den Reitern Aussehen und Gruppen."""
 from qt.core import (
-    QCheckBox, QColor, QComboBox, QDialog, QDialogButtonBox, QFont, QFontComboBox, QFormLayout, QGroupBox, QHBoxLayout,
-    QIcon, QPainter, QPalette, QPixmap, QSize, QSizePolicy, QSpinBox, Qt, QVBoxLayout, QWidget,
+    QAbstractItemView, QCheckBox, QColor, QComboBox, QDialog, QDialogButtonBox, QFont, QFontComboBox, QFormLayout,
+    QGroupBox, QHBoxLayout, QIcon, QLabel, QListWidget, QListWidgetItem, QPainter, QPalette, QPixmap, QPushButton,
+    QSize, QSizePolicy, QSpinBox, Qt, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from calibre.gui2.ui import get_gui
@@ -9,6 +10,9 @@ from calibre.gui2.widgets2 import ColorButton
 
 from calibre_plugins.raster_trenner import raster
 from calibre_plugins.raster_trenner.einstellungen import speichere_stil
+from calibre_plugins.raster_trenner.gruppen import (
+    ANFANGS_VERSTECKT, BEREICH, felder, hat_werteliste, werteliste,
+)
 from calibre_plugins.raster_trenner.werte import LINIENARTEN, STIL
 
 
@@ -37,7 +41,7 @@ class Vorschau(QWidget):
             raster.zeichne_ueberschrift(g, p, self.st, 20, self.width() - 20, 6, 'Science-Fiction', 17)
 
 
-class Einstellungen(QWidget):
+class Aussehen(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         aussen = QVBoxLayout(self)
@@ -189,16 +193,156 @@ class Einstellungen(QWidget):
         raster.neu_zeichnen(get_gui().grid_view)
 
 
+class Gruppen(QWidget):
+    """Welche Felder im Menü stehen und welche Werte in welcher Reihenfolge gelten."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.cache = get_gui().current_db.new_api
+        self.felder = felder(self.cache)
+        self.wahl = {k: dict(v) for k, v in self.cache.pref('werte', {}, namespace=BEREICH).items()}
+        self.fuellt = False
+        quer = QHBoxLayout(self)
+
+        g = QGroupBox('Im Menü „Gruppieren“ anzeigen', self)
+        quer.addWidget(g, 2)
+        l = QVBoxLayout(g)
+        self.menue = QListWidget(g)
+        self.menue.setAccessibleName('Felder im Menü')
+        l.addWidget(self.menue)
+        gespeichert = self.cache.pref('menue', {}, namespace=BEREICH)
+        for f, name in self.felder.items():
+            self.zeile(self.menue, name, f, gespeichert.get(f, f not in ANFANGS_VERSTECKT))
+
+        g = QGroupBox('Werte und Reihenfolge', self)
+        quer.addWidget(g, 3)
+        l = QVBoxLayout(g)
+        self.feld = QComboBox(g)
+        self.feld.setAccessibleName('Feld')
+        for f, name in self.felder.items():
+            if hat_werteliste(self.cache, f):
+                self.feld.addItem(name, f)
+        l.addWidget(self.feld)
+        self.werte = QListWidget(g)
+        self.werte.setAccessibleName('Werte')
+        self.werte.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        self.werte.setDefaultDropAction(Qt.DropAction.MoveAction)
+        l.addWidget(self.werte)
+        hinweis = QLabel('Zum Ordnen ziehen. Hat ein Buch mehrere Werte, gilt der oberste mit Häkchen.', g)
+        hinweis.setWordWrap(True)
+        l.addWidget(hinweis)
+        z = QHBoxLayout()
+        l.addLayout(z)
+        self.hoch, self.runter = QPushButton('Nach &oben'), QPushButton('Nach &unten')
+        self.auto = QPushButton('Automatisch or&dnen')
+        self.auto.setToolTip('Seltene Schlagwörter zuerst, weil sie meist genauer sind')
+        for k in (self.hoch, self.runter, self.auto):
+            z.addWidget(k)
+        z.addStretch(1)
+        self.hoch.clicked.connect(lambda: self.verschiebe(-1))
+        self.runter.clicked.connect(lambda: self.verschiebe(1))
+        self.auto.clicked.connect(self.automatisch)
+
+        self.feld.currentIndexChanged.connect(self.zeige_werte)
+        self.werte.itemChanged.connect(self.haken_geaendert)
+        # Je nach Qt-Version meldet das Ziehen ein Verschieben oder Einfügen und Entfernen.
+        for signal in (self.werte.model().rowsMoved, self.werte.model().rowsInserted, self.werte.model().rowsRemoved):
+            signal.connect(self.folge_geaendert)
+        aktiv = self.feld.findData(raster.modus)
+        self.feld.setCurrentIndex(max(0, aktiv))
+        self.zeige_werte()
+
+    def zeile(self, liste, text, wert, an):
+        i = QListWidgetItem(text)
+        i.setData(Qt.ItemDataRole.UserRole, wert)
+        i.setFlags((i.flags() | Qt.ItemFlag.ItemIsUserCheckable) & ~Qt.ItemFlag.ItemIsDropEnabled)
+        i.setCheckState(Qt.CheckState.Checked if an else Qt.CheckState.Unchecked)
+        liste.addItem(i)
+
+    def zeilen(self, liste):
+        for n in range(liste.count()):
+            i = liste.item(n)
+            yield i.data(Qt.ItemDataRole.UserRole), i.checkState() == Qt.CheckState.Checked
+
+    def zeige_werte(self, *args):
+        self.fuellt = True
+        self.werte.clear()
+        f = self.feld.currentData()
+        if f:
+            for wert, anzahl, an in werteliste(self.cache, f, self.wahl.get(f, {})):
+                self.zeile(self.werte, f'{wert}  ({anzahl})', wert, an)
+        self.fuellt = False
+
+    def haken_geaendert(self, *args):
+        if not self.fuellt:
+            self.wahl.setdefault(self.feld.currentData(), {})['aus'] = [w for w, an in self.zeilen(self.werte) if not an]
+
+    def folge_geaendert(self, *args):
+        if not self.fuellt:
+            self.wahl.setdefault(self.feld.currentData(), {})['folge'] = [w for w, an in self.zeilen(self.werte)]
+
+    def verschiebe(self, um):
+        n = self.werte.currentRow()
+        if n < 0 or not 0 <= n + um < self.werte.count():
+            return
+        self.fuellt = True
+        self.werte.insertItem(n + um, self.werte.takeItem(n))
+        self.werte.setCurrentRow(n + um)
+        self.fuellt = False
+        self.folge_geaendert()
+
+    def automatisch(self):
+        self.wahl.get(self.feld.currentData(), {}).pop('folge', None)
+        self.zeige_werte()
+
+    def zuruecksetzen(self):
+        self.wahl = {}
+        self.zeige_werte()
+        for n in range(self.menue.count()):
+            i = self.menue.item(n)
+            an = i.data(Qt.ItemDataRole.UserRole) not in ANFANGS_VERSTECKT
+            i.setCheckState(Qt.CheckState.Checked if an else Qt.CheckState.Unchecked)
+
+    def speichern(self):
+        """True, wenn neu gruppiert werden muss."""
+        # Nur Abweichungen speichern, damit neue Spalten von selbst erscheinen
+        menue = {f: an for f, an in self.zeilen(self.menue) if an != (f not in ANFANGS_VERSTECKT)}
+        if menue != self.cache.pref('menue', {}, namespace=BEREICH):
+            self.cache.set_pref('menue', menue, namespace=BEREICH)
+        werte = {f: w for f, w in ((f, {k: v for k, v in w.items() if v}) for f, w in self.wahl.items()) if w}
+        if werte == self.cache.pref('werte', {}, namespace=BEREICH):
+            return False
+        self.cache.set_pref('werte', werte, namespace=BEREICH)
+        return True
+
+
+class Einstellungen(QTabWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.gruppen = Gruppen(self)
+        self.aussehen = Aussehen(self)
+        self.addTab(self.gruppen, 'Gruppen')
+        self.addTab(self.aussehen, 'Aussehen')
+
+    def zuruecksetzen(self):
+        self.currentWidget().zuruecksetzen()
+
+    def speichern(self):
+        self.aussehen.speichern()
+        if self.gruppen.speichern():
+            get_gui().iactions['Raster-Trenner'].neu_gruppieren()
+
+
 class Dialog(QDialog):
     def __init__(self, gui):
         super().__init__(gui)
-        self.setWindowTitle('Raster-Trenner: Aussehen')
+        self.setWindowTitle('Raster-Trenner: Einstellungen')
         l = QVBoxLayout(self)
         self.w = Einstellungen(self)
         l.addWidget(self.w)
         B = QDialogButtonBox.StandardButton
         self.knoepfe = QDialogButtonBox(B.Ok | B.Cancel | B.Apply | B.RestoreDefaults, Qt.Orientation.Horizontal, self)
-        self.knoepfe.button(B.RestoreDefaults).setText('Auf Vorgaben zurücksetzen')
+        self.knoepfe.button(B.RestoreDefaults).setText('Reiter zurücksetzen')
         self.knoepfe.button(B.RestoreDefaults).clicked.connect(self.w.zuruecksetzen)
         self.knoepfe.button(B.Apply).clicked.connect(self.w.speichern)
         self.knoepfe.accepted.connect(self.accept)

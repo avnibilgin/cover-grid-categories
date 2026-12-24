@@ -25,6 +25,15 @@ stil = dict(STIL)
 
 
 # Sortierung {{{
+def feld_fuer(view):
+    """Aktives Feld oder '', auch wenn eine andere Bibliothek die Spalte nicht hat."""
+    return modus if modus and modus in view.cache.fields else ''
+
+
+def vergiss_gruppen(view):
+    view._rt_stand = None
+
+
 def namen_fuer(view, ids):
     """Gruppen, wie sie bei der letzten Sortierung galten. Neue Bücher kommen dazu."""
     stand = getattr(view, '_rt_stand', None)
@@ -37,6 +46,8 @@ def namen_fuer(view, ids):
 
 
 def ist_veraltet(view):
+    if not feld_fuer(view):
+        return False
     ids = view._map_filtered
     alt = namen_fuer(view, ids)
     neu = gruppen(modus, view.cache, ids)
@@ -51,7 +62,7 @@ def patch_sortierung():
     @wraps(original)
     def _do_sort(self, ids_to_sort, *a, **kw):
         ans = original(self, ids_to_sort, *a, **kw)
-        if modus:
+        if feld_fuer(self):
             neu = gruppen(modus, self.cache, ans)
             namen_fuer(self, ()).update(neu)
             ans = sorted(ans, key=lambda i: neu[i][0])  # stabil: eigene Sortierung bleibt innerhalb der Gruppe
@@ -160,6 +171,8 @@ def anordnung(raster):
     if db is None:
         return None
     view = db.data
+    if not feld_fuer(view):
+        return None
     ids = view._map_filtered
     schrift = kopf_schrift(raster.font(), stil)
     kopf = kopf_hoehe(schrift, stil)
