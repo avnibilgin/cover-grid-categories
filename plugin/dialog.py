@@ -1,0 +1,214 @@
+"""Optionsdialog für Schrift, Linie und Farbe."""
+from qt.core import (
+    QCheckBox, QColor, QComboBox, QDialog, QDialogButtonBox, QFont, QFontComboBox, QFormLayout, QGroupBox, QHBoxLayout,
+    QIcon, QPainter, QPalette, QPixmap, QSize, QSizePolicy, QSpinBox, Qt, QVBoxLayout, QWidget,
+)
+
+from calibre.gui2.ui import get_gui
+from calibre.gui2.widgets2 import ColorButton
+
+from calibre_plugins.raster_trenner import raster
+from calibre_plugins.raster_trenner.einstellungen import speichere_stil
+from calibre_plugins.raster_trenner.werte import LINIENARTEN, STIL
+
+
+class Vorschau(QWidget):
+    """Eine Überschrift auf dem echten Hintergrund des Rasters."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.st = dict(raster.stil)
+        self.setMinimumSize(520, 110)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setAccessibleName('Vorschau')
+
+    def zeige(self, st):
+        self.st = st
+        schrift = raster.kopf_schrift(get_gui().grid_view.font(), st)
+        self.setFixedHeight(max(110, min(240, raster.kopf_hoehe(schrift, st) + 24)))
+        self.update()
+
+    def paintEvent(self, ev):
+        g = get_gui().grid_view
+        with QPainter(self) as p:
+            p.fillRect(self.rect(), g.palette().color(QPalette.ColorRole.Base))
+            if g._texture_pixmap is not None:
+                p.drawTiledPixmap(self.rect(), g._texture_pixmap)
+            raster.zeichne_ueberschrift(g, p, self.st, 20, self.width() - 20, 6, 'Science-Fiction', 17)
+
+
+class Einstellungen(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        aussen = QVBoxLayout(self)
+        self.vorschau = Vorschau(self)
+        aussen.addWidget(self.vorschau)
+
+        f = self.gruppe('Schrift')
+        self.eigene_schrift = QCheckBox('Eigene Schriftart:')
+        self.schriftart = QFontComboBox()
+        self.schriftart.setAccessibleName('Schriftart')
+        self.eigene_schrift.toggled.connect(self.schriftart.setEnabled)
+        f.addRow(self.eigene_schrift, self.schriftart)
+        self.schrift_prozent = self.zahl(80, 400, ' %', 5)
+        f.addRow('&Größe:', self.schrift_prozent)
+        self.schrift_staerke = QComboBox()
+        for name, wert in (('Normal', 400), ('Halbfett', 600), ('Fett', 700)):
+            self.schrift_staerke.addItem(name, wert)
+        f.addRow('&Stärke:', self.schrift_staerke)
+        self.schrift_kursiv = QCheckBox('&Kursiv')
+        f.addRow('', self.schrift_kursiv)
+        self.schriftfarbart, self.schriftfarbe = self.farbwahl(
+            f, '&Farbe:', (('Automatisch', 'auto'), ('Eigene Farbe', 'eigene')))
+        self.position = QComboBox()
+        for name, wert in (('Links', 'links'), ('Mitte', 'mitte'), ('Rechts', 'rechts')):
+            self.position.addItem(name, wert)
+        f.addRow('&Position:', self.position)
+        self.anzahl_zeigen = QCheckBox('&Anzahl der Bücher zeigen')
+        f.addRow('', self.anzahl_zeigen)
+
+        f = self.gruppe('Trennlinie')
+        self.linien_art = QComboBox()
+        self.linien_art.setIconSize(QSize(72, 16))
+        for name, art in LINIENARTEN:
+            self.linien_art.addItem(self.linien_bild(art), name, art)
+        f.addRow('Ar&t:', self.linien_art)
+        self.linien_farbart, self.linien_farbe = self.farbwahl(
+            f, 'Fa&rbe:', (('Wie die Schrift', 'schrift'), ('Eigene Farbe', 'eigene')))
+        self.linien_staerke = self.zahl(0, 12, ' px')
+        self.linien_staerke.setSpecialValueText('Keine Linie')
+        f.addRow('Stär&ke:', self.linien_staerke)
+        self.linien_laenge = self.zahl(5, 100, ' %', 5)
+        f.addRow('&Länge:', self.linien_laenge)
+        self.linien_deckkraft = self.zahl(5, 100, ' %', 5)
+        f.addRow('&Deckkraft:', self.linien_deckkraft)
+
+        f = self.gruppe('Abstand')
+        self.abstand_oben = self.zahl(0, 100, ' px')
+        f.addRow('&Über der Überschrift:', self.abstand_oben)
+        self.abstand_unten = self.zahl(0, 100, ' px')
+        f.addRow('&Unter der Überschrift:', self.abstand_unten)
+
+        self.setze(raster.stil)
+        for w in (self.eigene_schrift, self.schrift_kursiv, self.anzahl_zeigen):
+            w.toggled.connect(self.geaendert)
+        for w in (self.schrift_staerke, self.schriftfarbart, self.position, self.linien_art, self.linien_farbart):
+            w.currentIndexChanged.connect(self.geaendert)
+        for w in (self.schrift_prozent, self.linien_staerke, self.linien_laenge, self.linien_deckkraft,
+                  self.abstand_oben, self.abstand_unten):
+            w.valueChanged.connect(self.geaendert)
+        for w in (self.schriftfarbe, self.linien_farbe):
+            w.color_changed.connect(self.geaendert)
+        self.schriftart.currentFontChanged.connect(self.geaendert)
+
+    def gruppe(self, titel):
+        g = QGroupBox(titel, self)
+        self.layout().addWidget(g)
+        return QFormLayout(g)
+
+    def linien_bild(self, art):
+        dpr = self.devicePixelRatioF()
+        pm = QPixmap(int(72 * dpr), int(16 * dpr))
+        pm.setDevicePixelRatio(dpr)
+        pm.fill(Qt.GlobalColor.transparent)
+        with QPainter(pm) as p:
+            raster.zeichne_linie(p, art, 0, 8, 72, 1, self.palette().color(QPalette.ColorRole.Text))
+        return QIcon(pm)
+
+    def zahl(self, kleinste, groesste, einheit, schritt=1):
+        s = QSpinBox(self)
+        s.setRange(kleinste, groesste)
+        s.setSingleStep(schritt)
+        s.setSuffix(einheit)
+        return s
+
+    def farbwahl(self, form, titel, arten):
+        art = QComboBox(self)
+        for name, wert in arten:
+            art.addItem(name, wert)
+        knopf = ColorButton(parent=self)
+        art.currentIndexChanged.connect(lambda *a: knopf.setVisible(art.currentData() == 'eigene'))
+        zeile = QHBoxLayout()
+        zeile.addWidget(art, 1)
+        zeile.addWidget(knopf)
+        form.addRow(titel, zeile)
+        form.labelForField(zeile).setBuddy(art)
+        return art, knopf
+
+    def setze(self, st):
+        def waehle(box, wert):
+            box.setCurrentIndex(max(0, box.findData(wert)))
+        g = get_gui().grid_view
+        self.eigene_schrift.setChecked(bool(st['schriftart']))
+        self.schriftart.setEnabled(bool(st['schriftart']))
+        self.schriftart.setCurrentFont(QFont(st['schriftart'] or g.font().family()))
+        waehle(self.schrift_staerke, st['schrift_staerke'])
+        waehle(self.schriftfarbart, 'eigene' if st['schriftfarbe'] else 'auto')
+        self.schriftfarbe.color = st['schriftfarbe'] or g.palette().color(QPalette.ColorRole.Text).name()
+        waehle(self.position, st['position'])
+        waehle(self.linien_art, st['linien_art'])
+        waehle(self.linien_farbart, st['linien_farbart'])
+        self.linien_farbe.color = st['linien_farbe']
+        self.schriftfarbe.setVisible(self.schriftfarbart.currentData() == 'eigene')
+        self.linien_farbe.setVisible(self.linien_farbart.currentData() == 'eigene')
+        for k in ('schrift_kursiv', 'anzahl_zeigen'):
+            getattr(self, k).setChecked(st[k])
+        for k in ('schrift_prozent', 'linien_staerke', 'linien_laenge', 'linien_deckkraft', 'abstand_oben', 'abstand_unten'):
+            getattr(self, k).setValue(st[k])
+        self.geaendert()
+
+    def stil(self):
+        def farbe(knopf, ersatz):
+            c = QColor(knopf.color or '')
+            return c.name() if c.isValid() else ersatz
+        st = {
+            'schriftart': self.schriftart.currentFont().family() if self.eigene_schrift.isChecked() else '',
+            'schrift_staerke': self.schrift_staerke.currentData(),
+            'schriftfarbe': farbe(self.schriftfarbe, '') if self.schriftfarbart.currentData() == 'eigene' else '',
+            'position': self.position.currentData(),
+            'linien_art': self.linien_art.currentData(),
+            'linien_farbart': self.linien_farbart.currentData(),
+            'linien_farbe': farbe(self.linien_farbe, STIL['linien_farbe']),
+        }
+        for k in ('schrift_kursiv', 'anzahl_zeigen'):
+            st[k] = getattr(self, k).isChecked()
+        for k in ('schrift_prozent', 'linien_staerke', 'linien_laenge', 'linien_deckkraft', 'abstand_oben', 'abstand_unten'):
+            st[k] = getattr(self, k).value()
+        return st
+
+    def geaendert(self, *args):
+        self.vorschau.zeige(self.stil())
+
+    def zuruecksetzen(self):
+        self.setze(STIL)
+
+    def speichern(self):
+        st = self.stil()
+        speichere_stil(st)
+        raster.setze_stil(st)
+        raster.neu_zeichnen(get_gui().grid_view)
+
+
+class Dialog(QDialog):
+    def __init__(self, gui):
+        super().__init__(gui)
+        self.setWindowTitle('Raster-Trenner: Aussehen')
+        l = QVBoxLayout(self)
+        self.w = Einstellungen(self)
+        l.addWidget(self.w)
+        B = QDialogButtonBox.StandardButton
+        self.knoepfe = QDialogButtonBox(B.Ok | B.Cancel | B.Apply | B.RestoreDefaults, Qt.Orientation.Horizontal, self)
+        self.knoepfe.button(B.RestoreDefaults).setText('Auf Vorgaben zurücksetzen')
+        self.knoepfe.button(B.RestoreDefaults).clicked.connect(self.w.zuruecksetzen)
+        self.knoepfe.button(B.Apply).clicked.connect(self.w.speichern)
+        self.knoepfe.accepted.connect(self.accept)
+        self.knoepfe.rejected.connect(self.reject)
+        l.addWidget(self.knoepfe)
+
+    def accept(self):
+        self.w.speichern()
+        super().accept()
+
+
+def zeige_dialog(gui):
+    Dialog(gui).exec()
