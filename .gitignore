@@ -1,3 +1,14 @@
-__pycache__/
-*.pyc
-Raster-Trenner.zip
+# Alles ist gesperrt, nur die folgenden Dateien dürfen ins Repository.
+# So gelangen keine Bildschirmfotos, Cover oder Buchlisten hinein.
+/*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/packen.py
+!/plugin/
+/plugin/*
+!/plugin/*.py
+!/plugin/plugin-import-name-raster_trenner.txt
+!/bilder/
+/bilder/*
+!/bilder/linienarten.png
