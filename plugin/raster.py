@@ -17,8 +17,8 @@ from qt.core import (
 from calibre.db.view import View
 from calibre.gui2.library.alternate_views import GridView
 
-from calibre_plugins.raster_trenner.gruppen import gruppen
-from calibre_plugins.raster_trenner.werte import STIL
+from calibre_plugins.cover_grid_categories.gruppen import gruppen
+from calibre_plugins.cover_grid_categories.werte import STIL
 
 modus = ''
 stil = dict(STIL)

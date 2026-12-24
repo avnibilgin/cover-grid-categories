@@ -2,11 +2,12 @@ from functools import partial
 
 from qt.core import QActionGroup, QApplication, QMenu, QTimer, QToolButton
 
+from calibre.gui2 import info_dialog
 from calibre.gui2.actions import InterfaceAction
 
-from calibre_plugins.raster_trenner import raster, umstieg
-from calibre_plugins.raster_trenner.einstellungen import lade_stil, prefs
-from calibre_plugins.raster_trenner.gruppen import felder, menue_felder
+from calibre_plugins.cover_grid_categories import raster, umstieg
+from calibre_plugins.cover_grid_categories.einstellungen import lade_stil, prefs
+from calibre_plugins.cover_grid_categories.gruppen import felder, menue_felder
 
 try:
     load_translations()  # stellt Calibre bereit, Texte in translations/
@@ -14,8 +15,8 @@ except NameError:
     pass
 
 
-class RasterTrennerAction(InterfaceAction):
-    name = 'Raster-Trenner'
+class CoverGridCategoriesAction(InterfaceAction):
+    name = 'Cover Grid Categories'
     action_spec = (_('Group by'), 'sort.png', _('Divide the cover grid into groups with headings'), None)
     action_type = 'current'
     popup_type = QToolButton.ToolButtonPopupMode.InstantPopup
@@ -23,6 +24,11 @@ class RasterTrennerAction(InterfaceAction):
 
     def __init__(self, parent, site_customization):
         super().__init__(parent, site_customization)
+        # Zusammen mit dem Vorgänger würden beide das Raster verändern.
+        self.ruht = umstieg.altes_plugin_aktiv()
+        if self.ruht:
+            return
+        umstieg.einstellungen_uebernehmen()
         # Hier gibt es das Raster noch nicht, die Erweiterung greift also von Anfang an.
         umstieg.modus_umstellen()
         raster.setze_modus(prefs['modus'])
@@ -41,6 +47,10 @@ class RasterTrennerAction(InterfaceAction):
         self.pruef_timer.timeout.connect(self.neu_einordnen)
 
     def initialization_complete(self):
+        if self.ruht:
+            self.qaction.setEnabled(False)
+            QTimer.singleShot(0, self.vorgaenger_melden)
+            return
         m = self.gui.library_view.model()
         m.dataChanged.connect(self.pruefen)
         m.rowsInserted.connect(self.pruefen)
@@ -51,7 +61,14 @@ class RasterTrennerAction(InterfaceAction):
     def library_changed(self, db):
         self.menue_aufbauen()
 
+    def vorgaenger_melden(self):
+        info_dialog(self.gui, self.name, _(
+            'This plugin replaces “Raster-Trenner”. Please remove “Raster-Trenner” under Preferences → Plugins '
+            'and restart calibre. Your settings will be copied.'), show=True)
+
     def menue_aufbauen(self):
+        if self.ruht:
+            return
         cache = self.gui.current_db.new_api
         alle, eintraege = felder(cache), menue_felder(cache)
         aktiv = raster.modus if raster.modus in alle else ''
@@ -84,7 +101,7 @@ class RasterTrennerAction(InterfaceAction):
             self.gui.library_view.resort()
 
     def einstellen(self, *args):
-        from calibre_plugins.raster_trenner.dialog import zeige_dialog
+        from calibre_plugins.cover_grid_categories.dialog import zeige_dialog
         zeige_dialog(self.gui)
 
     def pruefen(self, *args):

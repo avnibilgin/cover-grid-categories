@@ -1,8 +1,8 @@
-# Raster-Trenner
+# Cover Grid Categories
 
 **English** | [Deutsch](README.de.md)
 
-A calibre plugin that divides the cover grid into groups. Each group gets a heading with the number of books and a divider line. “Raster-Trenner” is German for “grid divider”.
+A calibre plugin that divides the cover grid into groups. Each group gets a heading with the number of books and a divider line.
 
 ![Line styles](bilder/line-styles.png)
 
@@ -18,11 +18,13 @@ A calibre plugin that divides the cover grid into groups. Each group gets a head
 
 ## Installation
 
-1. Download `Raster-Trenner.zip` from [Releases](https://github.com/avnibilgin/raster-trenner/releases/latest).
+1. Download `Cover-Grid-Categories.zip` from [Releases](https://github.com/avnibilgin/cover-grid-categories/releases/latest).
 2. In calibre, go to **Preferences → Plugins → Load plugin from file** and select the ZIP file.
 3. Add the **Group by** button to the main toolbar and restart calibre.
 
 To update, load the new ZIP file the same way. Your settings are kept.
+
+**Updating from version 0.8 or older:** the plugin was called “Raster-Trenner” back then. Remove it under **Preferences → Plugins** first, then load the new ZIP file and restart calibre. Your settings are copied.
 
 ## Usage
 

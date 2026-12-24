@@ -1,10 +1,16 @@
-"""Einmaliger Umstieg von Version 0.6 und älter, die feste Listen im Code hatten.
+"""Einmaliger Umstieg von älteren Versionen.
+
+Bis 0.8 hieß das Plugin Raster-Trenner, bis 0.6 hatte es feste Listen im Code.
 
 Neue Nutzer sind davon nicht betroffen. Die Datei kann später entfallen.
 """
-from calibre_plugins.raster_trenner.einstellungen import prefs
-from calibre_plugins.raster_trenner.gruppen import BEREICH, werte_mit_anzahl
+from calibre.customize.ui import find_plugin, is_disabled
+from calibre.utils.config import JSONConfig
 
+from calibre_plugins.cover_grid_categories.einstellungen import prefs
+from calibre_plugins.cover_grid_categories.gruppen import BEREICH, werte_mit_anzahl
+
+ALTER_NAME = 'Raster-Trenner'
 STAND = 7
 ALTE_MODI = {'gattung': 'tags', 'autor': 'authors', 'status': '#status'}
 ALTE_FOLGE = (
@@ -12,6 +18,20 @@ ALTE_FOLGE = (
     'Persönliche Entwicklung', 'Geschichte', 'Biografie', 'Sachbuch',
 )
 ALT_ABGEWAEHLT = ('gemeinfrei',)
+
+
+def altes_plugin_aktiv():
+    p = find_plugin(ALTER_NAME)
+    return p is not None and not is_disabled(p)
+
+
+def einstellungen_uebernehmen():
+    if any(dict.__contains__(prefs, k) for k in prefs.defaults):
+        return
+    alt = JSONConfig('plugins/raster_trenner')
+    for k in prefs.defaults:
+        if dict.__contains__(alt, k):
+            prefs[k] = alt[k]
 
 
 def modus_umstellen():

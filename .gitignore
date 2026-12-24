@@ -12,7 +12,7 @@
 !/plugin/translations/
 /plugin/translations/*
 !/plugin/translations/*.po
-!/plugin/plugin-import-name-raster_trenner.txt
+!/plugin/plugin-import-name-cover_grid_categories.txt
 !/bilder/
 /bilder/*
 !/bilder/linienarten.png

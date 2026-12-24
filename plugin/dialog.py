@@ -8,12 +8,12 @@ from qt.core import (
 from calibre.gui2.ui import get_gui
 from calibre.gui2.widgets2 import ColorButton
 
-from calibre_plugins.raster_trenner import raster
-from calibre_plugins.raster_trenner.einstellungen import speichere_stil
-from calibre_plugins.raster_trenner.gruppen import (
+from calibre_plugins.cover_grid_categories import raster
+from calibre_plugins.cover_grid_categories.einstellungen import speichere_stil
+from calibre_plugins.cover_grid_categories.gruppen import (
     ANFANGS_VERSTECKT, BEREICH, felder, hat_werteliste, werteliste,
 )
-from calibre_plugins.raster_trenner.werte import LINIENARTEN, STIL
+from calibre_plugins.cover_grid_categories.werte import LINIENARTEN, STIL
 
 try:
     load_translations()  # stellt Calibre bereit, Texte in translations/
@@ -335,13 +335,13 @@ class Einstellungen(QTabWidget):
     def speichern(self):
         self.aussehen.speichern()
         if self.gruppen.speichern():
-            get_gui().iactions['Raster-Trenner'].neu_gruppieren()
+            get_gui().iactions['Cover Grid Categories'].neu_gruppieren()
 
 
 class Dialog(QDialog):
     def __init__(self, gui):
         super().__init__(gui)
-        self.setWindowTitle(_('Raster-Trenner: Settings'))
+        self.setWindowTitle(_('Cover Grid Categories: Settings'))
         l = QVBoxLayout(self)
         self.w = Einstellungen(self)
         l.addWidget(self.w)

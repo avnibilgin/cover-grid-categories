@@ -12,7 +12,7 @@ except NameError:
     pass
 
 # Einstellungen liegen in der Bibliothek selbst, denn jede hat andere Spalten und Schlagwörter.
-BEREICH = 'RasterTrenner'
+BEREICH = 'RasterTrenner'  # früherer Name des Plugins, bleibt wegen der gespeicherten Auswahl
 
 EINGEBAUT = ('authors', 'tags', 'series', 'rating', 'languages', 'publisher', 'pubdate', 'timestamp')
 ANFANGS_VERSTECKT = {'publisher', 'pubdate', 'timestamp'}

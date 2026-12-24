@@ -1,4 +1,4 @@
-# Raster-Trenner
+# Cover Grid Categories
 
 [English](README.md) | **Deutsch**
 
@@ -18,11 +18,13 @@ Ein Calibre-Plugin, das das Titelbildraster in Gruppen teilt. Über jeder Gruppe
 
 ## Installieren
 
-1. `Raster-Trenner.zip` unter [Releases](https://github.com/avnibilgin/raster-trenner/releases/latest) herunterladen.
+1. `Cover-Grid-Categories.zip` unter [Releases](https://github.com/avnibilgin/cover-grid-categories/releases/latest) herunterladen.
 2. In Calibre **Einstellungen → Plugins → Plugin aus Datei laden** wählen und die ZIP öffnen.
 3. Den Knopf **Gruppieren** der Hauptwerkzeugleiste hinzufügen und Calibre neu starten.
 
 Zum Aktualisieren die neue ZIP genauso laden. Die Einstellungen bleiben erhalten.
+
+**Umstieg von Version 0.8 oder älter:** Das Plugin hieß früher „Raster-Trenner“. Entferne es zuerst unter **Einstellungen → Plugins**, lade dann die neue ZIP und starte Calibre neu. Deine Einstellungen werden übernommen.
 
 ## Benutzen
 

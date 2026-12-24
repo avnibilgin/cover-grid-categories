@@ -1,4 +1,4 @@
-# Deutsche Übersetzung für Raster-Trenner
+# Deutsche Übersetzung für Cover Grid Categories
 msgid ""
 msgstr ""
 "Language: de\n"
@@ -130,8 +130,8 @@ msgstr "Gruppen"
 msgid "Appearance"
 msgstr "Aussehen"
 
-msgid "Raster-Trenner: Settings"
-msgstr "Raster-Trenner: Einstellungen"
+msgid "Cover Grid Categories: Settings"
+msgstr "Cover Grid Categories: Einstellungen"
 
 msgid "Reset this tab"
 msgstr "Reiter zurücksetzen"
@@ -192,3 +192,6 @@ msgstr "{}: Nein"
 
 msgid "Group the cover grid by tags, author, series or custom columns, with headings and divider lines"
 msgstr "Gruppiert das Titelbildraster nach Schlagwörtern, Autor, Serie oder eigenen Spalten, mit Überschriften und Trennlinien"
+
+msgid "This plugin replaces “Raster-Trenner”. Please remove “Raster-Trenner” under Preferences → Plugins and restart calibre. Your settings will be copied."
+msgstr "Dieses Plugin ersetzt „Raster-Trenner“. Bitte entferne „Raster-Trenner“ unter Einstellungen → Plugins und starte Calibre neu. Deine Einstellungen werden übernommen."

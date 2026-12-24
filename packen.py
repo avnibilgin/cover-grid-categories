@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Packt den Ordner plugin/ zu Raster-Trenner.zip, das Calibre laden kann.
+"""Packt den Ordner plugin/ zu Cover-Grid-Categories.zip, das Calibre laden kann.
 
 Übersetzungen (.po) werden dabei geprüft und übersetzt. Dafür muss msgfmt aus GNU gettext installiert sein.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 hier = Path(__file__).resolve().parent
 plugin = hier / 'plugin'
-ziel = hier / 'Raster-Trenner.zip'
+ziel = hier / 'Cover-Grid-Categories.zip'
 
 
 def texte_im_code():
