@@ -4,7 +4,7 @@
 
 A calibre plugin that divides the cover grid into groups. Each group gets a heading with the number of books and a divider line.
 
-![Line styles](bilder/line-styles.png)
+![Cover grid grouped by tags](bilder/group-by-tags.jpg)
 
 ## Features
 
@@ -33,6 +33,8 @@ Choose a grouping from the **Group by** button in the toolbar. **Group by → Se
 - **Groups:** on the left, choose which fields appear in the menu. On the right, choose which values count and in which order. If a book has several values, the topmost checked one is used. New values are added at the end of your own order. **Order automatically** restores the default.
 - **Appearance:** font, divider line and spacing.
 
+![Line styles](bilder/line-styles.png)
+
 The choice of groups is stored in each library, the appearance applies to all libraries.
 
 ## Good to know
@@ -46,3 +48,5 @@ The choice of groups is stored in each library, the appearance applies to all li
 ## License
 
 [GPL v3](LICENSE), like calibre itself.
+
+The screenshot shows public domain classics with covers from [Standard Ebooks](https://standardebooks.org). The book look is calibre's own option “Draw covers like physical books”.

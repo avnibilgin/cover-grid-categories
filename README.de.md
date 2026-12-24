@@ -4,7 +4,7 @@
 
 Ein Calibre-Plugin, das das Titelbildraster in Gruppen teilt. Über jeder Gruppe steht eine Überschrift mit der Anzahl der Bücher und einer Trennlinie.
 
-![Linienarten](bilder/linienarten.png)
+![Titelbildraster nach Schlagwörtern gruppiert](bilder/group-by-tags.jpg)
 
 ## Funktionen
 
@@ -33,6 +33,8 @@ Zum Aktualisieren die neue ZIP genauso laden. Die Einstellungen bleiben erhalten
 - **Gruppen:** Links legst du fest, welche Felder im Menü stehen. Rechts bestimmst du, welche Werte zählen und in welcher Reihenfolge. Hat ein Buch mehrere Werte, gilt der oberste mit Häkchen. Neue Werte kommen ans Ende einer selbst festgelegten Reihenfolge, **Automatisch ordnen** stellt die Vorgabe wieder her.
 - **Aussehen:** Schrift, Trennlinie und Abstände.
 
+![Linienarten](bilder/linienarten.png)
+
 Die Auswahl der Gruppen wird in der jeweiligen Bibliothek gespeichert, das Aussehen gilt für alle.
 
 ## Gut zu wissen
@@ -46,3 +48,5 @@ Die Auswahl der Gruppen wird in der jeweiligen Bibliothek gespeichert, das Ausse
 ## Lizenz
 
 [GPL v3](LICENSE), wie Calibre selbst.
+
+Das Bildschirmfoto zeigt gemeinfreie Klassiker mit Covern von [Standard Ebooks](https://standardebooks.org). Die Buch-Optik ist eine Option von Calibre selbst.
